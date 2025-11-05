@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>CDCFIB Practice Test — With Name & Application ID</title>
+<style>
+  :root { --bg:#f7f7f8; --card:#fff; --muted:#6b7280; --accent:#0b63d5; --danger:#c53030; --good:#059669; }
+  html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+  body{background:var(--bg); color:#111; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:960px;margin:12px auto;padding:12px;}
+  header.original-header{background:var(--card);padding:12px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,0.06);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+  header .left{min-width:0;}
+  header .title{font-weight:700;font-size:18px;margin:0;}
+  header .meta{font-size:13px;color:var(--muted);margin:2px 0;}
+  .wm{font-size:12px;color:var(--muted);text-align:right;}
+  .user-info {font-size:13px;color:#0b63d5;font-weight:600;}
+  main.card{background:var(--card);margin-top:12px;padding:14px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,0.06);}
+  .start-area{background:#fff;padding:14px;border-radius:8px;border:1px solid #eee;margin-bottom:12px;}
+  label{display:block;font-size:14px;margin-bottom:6px;}
+  input[type="text"]{width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:10px;font-size:15px;}
+  .top-controls{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  button.btn{background:var(--accent);color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:600;cursor:pointer;}
+  button.ghost{background:transparent;border:1px solid #ddd;color:#222;padding:8px 10px;border-radius:8px;cursor:pointer;}
+  .timer{font-family:monospace;font-weight:700;}
+  .page-info{font-size:13px;color:var(--muted);}
+  .qblock{border-radius:8px;padding:10px;border:1px solid #eee;margin-bottom:10px;background:#fff;}
+  .qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .qtext{font-weight:700;margin-bottom:8px;}
+  .opts label{display:block;padding:8px;border-radius:6px;border:1px solid #f1f1f1;margin-bottom:6px;cursor:pointer;}
+  .opts input{margin-right:8px;}
+  .opts label.checked{background:#f0f9ff;border-color:#cfeeff;}
+  .opts label.correct{background:rgba(5,150,105,0.08);border-color:rgba(5,150,105,0.3);}
+  .opts label.wrong{background:rgba(197,48,48,0.06);border-color:rgba(197,48,48,0.3);}
+  .explain{margin-top:8px;padding:12px;background:#f9fafb;border-radius:6px;border:1px solid #f1f5f9;font-size:14px;color:#111;line-height:1.45;}
+  .pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  .navs{display:flex;gap:8px;}
+  .results{margin-top:12px;padding:12px;border-radius:8px;background:linear-gradient(180deg,#f0fff4,#ffffff);border:1px solid #d1fae5;}
+  .muted{color:var(--muted);font-size:13px;}
+  .scorebig{font-size:20px;font-weight:800;}
+  .retake{background:#111;color:#fff;padding:8px 12px;border-radius:8px;border:none;cursor:pointer;}
+  footer{margin-top:14px;text-align:center;color:var(--muted);font-size:12px;}
+  @media(min-width:720px){ .wrap{padding:20px;} header .title{font-size:22px;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header: will show name & app id after start -->
+    <header class="original-header" aria-label="Original header - keep unchanged">
+      <div class="left">
+        <h1 class="title">CDCFIB Practice Test</h1>
+        <div class="meta">50 questions • 60 minutes • Auto-explanations after submission</div>
+        <div id="headerUser" class="user-info" aria-live="polite"></div>
+      </div>
+      <div class="wm">
+        ORIGINAL WATERMARK<br><span class="muted">(Header preserved)</span>
+      </div>
+    </header>
+
+    <main class="card" id="app" role="application" aria-live="polite">
+
+      <!-- Start form area -->
+      <div id="startArea" class="start-area">
+        <h3 style="margin:0 0 10px 0;">Enter Candidate Details to Start</h3>
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" placeholder="e.g. John Doe" />
+        <label for="appId">Application ID</label>
+        <input type="text" id="appId" placeholder="e.g. APP-12345" />
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
+          <button class="btn" id="startBtn">Start Test</button>
+          <button class="ghost" id="clearSaved">Clear saved name & ID</button>
+        </div>
+        <p class="muted" style="margin-top:10px;font-size:13px;">Your Full Name and Application ID are saved locally in your browser for convenience. They remain on this device only.</p>
+      </div>
+
+      <!-- Main test area (hidden until start) -->
+      <div id="testArea" style="display:none;">
+        <div class="top-controls">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" id="submitTop">Submit</button>
+            <button class="ghost" id="retakeTop">Retake Test</button>
+          </div>
+
+          <div style="text-align:right;">
+            <div class="page-info" id="pageInfo">Page 1 of 10</div>
+            <div class="timer" id="timer">01:00:00</div>
+          </div>
+        </div>
+
+        <div id="questionArea" aria-live="polite"></div>
+
+        <div class="pager">
+          <div class="navs">
+            <button class="ghost" id="prevBtn">Previous</button>
+            <button class="ghost" id="nextBtn">Next</button>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn" id="submitBottom">Submit</button>
+            <button class="ghost" id="retakeBottom">Retake Test</button>
+          </div>
+        </div>
+
+        <div id="resultArea" style="display:none;"></div>
+      </div>
+
+    </main>
+
+    <footer>
+      CDCFIB Practice • Lightweight HTML — Local only (no server)
+    </footer>
+  </div>
+
+<script>
+/* Full 50-question CDCFIB-style practice test with user info saved to localStorage.
+   - Start form with Full Name and Application ID (saved locally)
+   - 5 questions per page, randomized order
+   - 60-minute timer (auto-submit)
+   - Automatic detailed explanations for all 50 questions after submission
+   - Retake reshuffles questions and restarts timer while keeping saved user info
+*/
+
+(function(){
+  // Config
+  const QUESTIONS_PER_PAGE = 5;
+  const TOTAL_SECONDS = 60 * 60;
+
+  // DOM refs
+  const startArea = document.getElementById('startArea');
+  const testArea = document.getElementById('testArea');
+  const fullNameInput = document.getElementById('fullName');
+  const appIdInput = document.getElementById('appId');
+  const startBtn = document.getElementById('startBtn');
+  const clearSavedBtn = document.getElementById('clearSaved');
+  const headerUser = document.getElementById('headerUser');
+
+  const qArea = document.getElementById('questionArea');
+  const pageInfo = document.getElementById('pageInfo');
+  const timerEl = document.getElementById('timer');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const submitTop = document.getElementById('submitTop');
+  const submitBottom = document.getElementById('submitBottom');
+  const retakeTop = document.getElementById('retakeTop');
+  const retakeBottom = document.getElementById('retakeBottom');
+  const resultArea = document.getElementById('resultArea');
+
+  // localStorage keys
+  const STORAGE_NAME = 'cdcfib_fullname_v1';
+  const STORAGE_APPID = 'cdcfib_appid_v1';
+
+  // Question bank (same 50 used earlier)
+  const MASTER = [
+    // 1-10 General English
+    {id:1, category:"General English", q:"Choose the sentence with correct subject-verb agreement.", options:["The team are playing well.","The team is playing well.","The teams is playing well.","A group of players are playing well."], answer:1,
+     explanation:"Collective nouns such as 'team' can be singular or plural depending on context. Here the team is acting as a single unit, so the singular verb 'is' is correct. Use plural verb when emphasising individual members."},
+    {id:2, category:"General English", q:"Choose the word that best completes: 'She has a strong ____ for music.'", options:["affect","effect","affinity","infect"], answer:2,
+     explanation:"'Affinity' means a natural liking or talent for something. 'Affect' is typically a verb related to emotion, 'effect' means result, and 'infect' is unrelated."},
+    {id:3, category:"General English", q:"Which is the most appropriate synonym for 'abate'?", options:["intensify","diminish","accelerate","activate"], answer:1,
+     explanation:"'Abate' means to reduce in intensity or amount; 'diminish' matches that meaning. 'Intensify' is the opposite."},
+    {id:4, category:"General English", q:"Select the correctly punctuated sentence.", options:["Its raining; bring an umbrella.","It's raining, bring an umbrella.","It's raining; bring an umbrella.","Its raining, bring an umbrella."], answer:2,
+     explanation:"Correct is: \"It's raining; bring an umbrella.\" 'It's' is a contraction for 'it is', and a semicolon properly connects two related independent clauses without creating a comma splice."},
+    {id:5, category:"General English", q:"Choose the correct passive form: 'They will announce the results tomorrow.'", options:["The results will be announced tomorrow.","The results will announce tomorrow.","The results will have announced tomorrow.","The results will being announced tomorrow."], answer:0,
+     explanation:"Passive voice makes the object ('the results') the subject and uses 'be' + past participle: 'will be announced' is grammatically correct; others are incorrect forms."},
+    {id:6, category:"General English", q:"Complete: 'Had I known, I ____ you.'", options:["will tell","would tell","would have told","had told"], answer:2,
+     explanation:"This is a third conditional (past unreal): 'would have told' expresses an action that didn't happen in the past but would have occurred under different circumstances."},
+    {id:7, category:"General English", q:"Which prefix makes 'credible' opposite in meaning?", options:["un-","in-","mis-","re-"], answer:1,
+     explanation:"'Incredible' is the antonym of 'credible'. 'Un-' and 'mis-' change meaning in other contexts; 're-' means again."},
+    {id:8, category:"General English", q:"Choose the most formal replacement for: 'I need to talk to you about this.'", options:["I gotta talk to you.","I require a discussion with you regarding this matter.","We should chat.","Let's talk soon."], answer:1,
+     explanation:"'I require a discussion with you regarding this matter.' uses formal vocabulary and structure appropriate for professional communication."},
+    {id:9, category:"General English", q:"Identify the adjective in: 'The rapid response prevented further damage.'", options:["rapid","response","prevented","further"], answer:0,
+     explanation:"'Rapid' modifies the noun 'response' and therefore is an adjective. 'Prevented' is a verb; 'further' modifies 'damage' here but can be adjective/adverb depending on structure."},
+    {id:10, category:"General English", q:"Which word can function as a noun in the list?", options:["run","happily","quick","softly"], answer:0,
+     explanation:"'Run' can be a noun (e.g., 'a morning run'). 'Happily' and 'softly' are adverbs; 'quick' is an adjective."},
+
+    // 11-20 General Mathematics
+    {id:11, category:"General Mathematics", q:"If 5x - 7 = 18, what is x?", options:["5","3","2","4"], answer:0,
+     explanation:"Solve: 5x - 7 = 18 → add 7 to both sides → 5x = 25 → x = 5. Substitute to check: 5×5 - 7 = 18."},
+    {id:12, category:"General Mathematics", q:"Area of a circle with radius 7 (use π):", options:["49π","14π","7π","π"], answer:0,
+     explanation:"Area formula A = πr². With r = 7, A = π × 7² = 49π. Units depend on the problem context."},
+    {id:13, category:"General Mathematics", q:"A train travels 120 km in 2 hours. Speed (km/h)?", options:["60","120","240","30"], answer:0,
+     explanation:"Speed = distance/time = 120 km ÷ 2 h = 60 km/h. Check units before computing."},
+    {id:14, category:"General Mathematics", q:"Calculate: 12 ÷ (2 + 4) × 3 = ?", options:["6","18","12","9"], answer:0,
+     explanation:"Order of operations: parentheses first (2+4=6), then 12 ÷ 6 = 2, then 2 × 3 = 6."},
+    {id:15, category:"General Mathematics", q:"What is 15% of 200?", options:["15","30","20","25"], answer:1,
+     explanation:"15% = 0.15. Multiply: 0.15 × 200 = 30."},
+    {id:16, category:"General Mathematics", q:"If a = 3 and b = 4, what is √(a² + b²)?", options:["5","7","25","1"], answer:0,
+     explanation:"Compute: 3² + 4² = 9 + 16 = 25 → √25 = 5. Classic 3-4-5 right triangle."},
+    {id:17, category:"General Mathematics", q:"LCM of 6 and 8 is:", options:["24","48","12","6"], answer:0,
+     explanation:"Prime factors: 6 = 2×3, 8 = 2³ → LCM uses highest powers: 2³×3 = 24."},
+    {id:18, category:"General Mathematics", q:"Next number: 2, 4, 8, 16, ?", options:["18","32","24","20"], answer:1,
+     explanation:"Sequence doubles each time: multiply by 2 → next is 32."},
+    {id:19, category:"General Mathematics", q:"Convert 0.75 to a fraction.", options:["3/4","1/2","7/10","75/1000"], answer:0,
+     explanation:"0.75 = 75/100 = simplify dividing by 25 → 3/4."},
+    {id:20, category:"General Mathematics", q:"Perimeter of rectangle l=20m and w=5m:", options:["50 m","40 m","100 m","25 m"], answer:0,
+     explanation:"Perimeter = 2(l+w) = 2(20+5) = 50 m."},
+
+    // 21-35 Current Affairs (Nigeria)
+    {id:21, category:"Current Affairs", q:"Which office in Nigeria appoints the Chief of Defence Staff (CDS)?", options:["The National Assembly","The President of Nigeria","The Chief Justice","State Governors"], answer:1,
+     explanation:"The President appoints service chiefs including the CDS. Senate confirmation may apply to certain appointments depending on procedure."},
+    {id:22, category:"Current Affairs", q:"Nigeria's currency is called the:", options:["Cedi","Naira","Shilling","Dollar"], answer:1,
+     explanation:"Nigeria's currency is the Naira (symbol: ₦). Other countries use different currency names."},
+    {id:23, category:"Current Affairs", q:"Which body conducts federal elections in Nigeria?", options:["INEC","ICPC","EFCC","FIRS"], answer:0,
+     explanation:"INEC (Independent National Electoral Commission) organises and supervises elections in Nigeria."},
+    {id:24, category:"Current Affairs", q:"Minimum voting age in Nigeria?", options:["16","18","21","25"], answer:1,
+     explanation:"Eligible voters must be at least 18 years old under Nigerian electoral law."},
+    {id:25, category:"Current Affairs", q:"Which leader introduced SAP (1986)?", options:["Shehu Shagari","Ibrahim Babangida","Olusegun Obasanjo","Goodluck Jonathan"], answer:1,
+     explanation:"Structural Adjustment Programme (SAP) was implemented in 1986 during General Ibrahim Babangida's administration."},
+    {id:26, category:"Current Affairs", q:"'CDCFIB-style' assessments usually refer to:", options:["Civil service test","Immigration border test","Security/recruitment screening test","Medical exam"], answer:2,
+     explanation:"These practice tests are modelled on security/operational recruitment screening covering knowledge, aptitude and regs."},
+    {id:27, category:"Current Affairs", q:"Which agency leads domestic intelligence in Nigeria?", options:["SSS (DSS)","EFCC","CBN","NCAA"], answer:0,
+     explanation:"SSS/DSS is primarily responsible for domestic intelligence and internal security in Nigeria."},
+    {id:28, category:"Current Affairs", q:"Who formulates defence policy in Nigeria?", options:["Chief of Defence Staff","Ministry of Defence","National Assembly","Attorney-General"], answer:1,
+     explanation:"The Ministry of Defence is responsible for defence policy; military chiefs provide advice and implement policy."},
+    {id:29, category:"Current Affairs", q:"Which city is the federal capital?", options:["Lagos","Abuja","Kano","Port Harcourt"], answer:1,
+     explanation:"Abuja is the Federal Capital Territory and seat of government since 1991."},
+    {id:30, category:"Current Affairs", q:"Role of a state governor:", options:["Head of state","Head of state government","Head of judiciary","Chief of defence"], answer:1,
+     explanation:"A governor is the chief executive of a state government, responsible for state administration."},
+    {id:31, category:"Current Affairs", q:"Which body confirms ministerial appointments in Nigeria?", options:["The President","The Senate","The Supreme Court","The NJC"], answer:1,
+     explanation:"The Senate screens and confirms many ministerial nominees after presidential nomination."},
+    {id:32, category:"Current Affairs", q:"A constitutional duty of the President is:", options:["Appoint judges without confirmation","Declare war forever","Grant pardons and reprieves","Serve as National Assembly Speaker"], answer:2,
+     explanation:"The President has power to grant pardons and reprieves; appointments often require confirmation processes."},
+    {id:33, category:"Current Affairs", q:"Highest-ranking military officer (position):", options:["Chief of Naval Staff","Chief of Defence Staff","Chief of Army Staff","Chief of Air Staff"], answer:1,
+     explanation:"The Chief of Defence Staff is the senior-most military officer coordinating the service chiefs."},
+    {id:34, category:"Current Affairs", q:"Which month is Nigeria's Independence Day?", options:["August","October","May","June"], answer:1,
+     explanation:"Nigeria celebrates Independence Day on October 1st each year."},
+    {id:35, category:"Current Affairs", q:"Who can initiate a constitutional amendment in Nigeria?", options:["A citizen petition only","The National Assembly","State Governors","The President alone"], answer:1,
+     explanation:"Constitutional amendments are initiated by the National Assembly under prescribed processes."},
+
+    // 36-50 Immigration Knowledge
+    {id:36, category:"Immigration Knowledge", q:"Which agency handles immigration control at Nigerian borders?", options:["Customs Service","Nigeria Immigration Service (NIS)","Nigerian Police","Nigerian Ports Authority"], answer:1,
+     explanation:"The Nigeria Immigration Service (NIS) enforces immigration law, passport control and border security."},
+    {id:37, category:"Immigration Knowledge", q:"Primary travel ID for a Nigerian citizen:", options:["National ID Card","Driver's licence","International passport","Birth certificate"], answer:2,
+     explanation:"Passports are the primary documents for international travel; national IDs are domestic forms of ID."},
+    {id:38, category:"Immigration Knowledge", q:"Common requirement in visa application:", options:["Proof of accommodation","Local voters card","School transcript","Utility bill only"], answer:0,
+     explanation:"Many visa processes request proof of accommodation (hotel booking or host invitation) as part of validation."},
+    {id:39, category:"Immigration Knowledge", q:"Which rank typically outranks Inspector?", options:["Corporal","Assistant Superintendent","Cadet","Constable"], answer:1,
+     explanation:"Staff officer ranks (e.g., Assistant Superintendent) usually sit above inspectors in supervisory roles."},
+    {id:40, category:"Immigration Knowledge", q:"Which act governs immigration law in Commonwealth countries like Nigeria?", options:["Immigration Act","Criminal Code","Companies Act","Evidence Act"], answer:0,
+     explanation:"Immigration Acts deal with entry, visas, deportation and enforcement; other acts cover different legal spheres."},
+    {id:41, category:"Immigration Knowledge", q:"Action when suspecting forged documents:", options:["Ignore and let pass","Seize and notify supervisor","Return without action","Hand back documents"], answer:1,
+     explanation:"Suspected forgeries should be secured, documented, and escalated per internal procedures to prevent misuse."},
+    {id:42, category:"Immigration Knowledge", q:"Core duty of border control:", options:["Collecting taxes","Preventing illegal entry","Running schools","Issuing driver's licences"], answer:1,
+     explanation:"Border control focuses on preventing illegal entry, trafficking and protecting national security."},
+    {id:43, category:"Immigration Knowledge", q:"Consequence of overstaying a visa:", options:["Visa extension free","Possible fines, deportation, or ban","Automatic citizenship","Promotion"], answer:1,
+     explanation:"Overstaying can lead to fines, removal, bans, and other penalties depending on the country's laws."},
+    {id:44, category:"Immigration Knowledge", q:"Which records arrivals and departures?", options:["Medical certificate","Entry/exit manifest or passport stamps","Birth certificate","Driver's licence"], answer:1,
+     explanation:"Passport stamps and official entry/exit manifests record traveller movements and help enforce immigration rules."},
+    {id:45, category:"Immigration Knowledge", q:"Usual power of immigration officers at ports of entry:", options:["Arrest without warrant for immigration offences","Grant marriage licences","Issuing passports to foreigners","Conducting elections"], answer:0,
+     explanation:"Immigration officers can detain/arrest individuals for immigration offences within the scope of legal powers and procedures."},
+    {id:46, category:"Immigration Knowledge", q:"Purpose of biometric collection at border control:", options:["For entertainment","To uniquely identify travellers and prevent fraud","To replace passports entirely","To track shopping habits"], answer:1,
+     explanation:"Biometrics strengthen identity verification, reduce fraud, and enhance border security; they complement passports."},
+    {id:47, category:"Immigration Knowledge", q:"Term meaning 'permission to remain for a specified time':", options:["Deportation","Temporary stay/permit","Extradition","Arrest"], answer:1,
+     explanation:"A temporary stay or permit legally authorizes a person to remain in a country for a defined period and purpose."},
+    {id:48, category:"Immigration Knowledge", q:"Which action is unlawful for an immigration officer?", options:["Following procedure","Accepting bribes","Providing assistance to vulnerable persons","Recording accurate manifests"], answer:1,
+     explanation:"Accepting bribes is corrupt and unlawful; officers should report corrupt approaches and follow codes of conduct."},
+    {id:49, category:"Immigration Knowledge", q:"Who enforces deportation orders?", options:["Immigration Service/agency","Court bailiffs only","The public","Banks"], answer:0,
+     explanation:"Deportation orders are typically carried out by immigration authorities or designated enforcement units."},
+    {id:50, category:"Immigration Knowledge", q:"Best practice when completing immigration forms:", options:["Falsify details","Leave fields blank","Give accurate and verifiable information","Use another person's identity"], answer:2,
+     explanation:"Providing accurate and verifiable information is essential. False details can lead to refusal, penalties, deportation or criminal charges."}
+  ];
+
+  // State
+  let questions = [];
+  let currentPage = 0;
+  let answers = {}; // qid => selectedIndex
+  let submitted = false;
+  let secondsLeft = TOTAL_SECONDS;
+  let timerInterval = null;
+
+  // Helpers
+  function shuffle(arr){ const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\\n/g,'<br>'); }
+
+  // Save/load user info
+  function saveUserInfo(){ localStorage.setItem(STORAGE_NAME, fullNameInput.value.trim()); localStorage.setItem(STORAGE_APPID, appIdInput.value.trim()); }
+  function loadUserInfo(){ const n = localStorage.getItem(STORAGE_NAME) || ''; const a = localStorage.getItem(STORAGE_APPID) || ''; fullNameInput.value = n; appIdInput.value = a; if(n || a) { headerUser.textContent = (n ? n : '') + (n && a ? ' • ' : '') + (a ? 'ID: ' + a : ''); } }
+
+  // Start/Init
+  function startHandler(){
+    const name = fullNameInput.value.trim();
+    const aid = appIdInput.value.trim();
+    if(!name || !aid){ alert('Please enter both Full Name and Application ID to start.'); return; }
+    saveUserInfo();
+    headerUser.textContent = `${name} • ID: ${aid}`;
+    startArea.style.display = 'none';
+    testArea.style.display = 'block';
+    initTest(); // shuffle + render + timer
+  }
+
+  function clearSaved(){
+    if(confirm('Clear saved Full Name and Application ID from this browser?')){ localStorage.removeItem(STORAGE_NAME); localStorage.removeItem(STORAGE_APPID); fullNameInput.value=''; appIdInput.value=''; headerUser.textContent=''; }
+  }
+
+  startBtn.addEventListener('click', startHandler);
+  clearSavedBtn.addEventListener('click', clearSaved);
+
+  // Test initialization
+  function initTest(){
+    questions = shuffle(MASTER);
+    currentPage = 0;
+    answers = {};
+    submitted = false;
+    secondsLeft = TOTAL_SECONDS;
+    resultArea.style.display = 'none';
+    qArea.innerHTML = '';
+    clearInterval(timerInterval);
+    startTimer();
+    renderPage();
+  }
+
+  // Timer
+  function startTimer(){
+    updateTimerDisplay();
+    timerInterval = setInterval(()=>{ secondsLeft--; if(secondsLeft<=0){ secondsLeft=0; updateTimerDisplay(); clearInterval(timerInterval); autoSubmit(); } else updateTimerDisplay(); }, 1000);
+  }
+  function updateTimerDisplay(){ const h=Math.floor(secondsLeft/3600); const m=Math.floor((secondsLeft%3600)/60); const s=secondsLeft%60; timerEl.textContent = String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); if(secondsLeft<=30 && !submitted) timerEl.style.color = '#c53030'; else timerEl.style.color=''; }
+
+  // Render page
+  function renderPage(){
+    const totalPages = Math.ceil(questions.length/QUESTIONS_PER_PAGE);
+    pageInfo.textContent = `Page ${currentPage+1} of ${totalPages}`;
+    qArea.innerHTML = '';
+    const start = currentPage * QUESTIONS_PER_PAGE;
+    const pageQs = questions.slice(start, start+QUESTIONS_PER_PAGE);
+
+    pageQs.forEach((q, idx) => {
+      const qNum = start + idx + 1;
+      const block = document.createElement('section'); block.className='qblock'; block.setAttribute('data-qid', q.id);
+      const head = document.createElement('div'); head.className='qhead';
+      const qh = document.createElement('div'); qh.innerHTML = `<div class="qtext">${qNum}. ${escapeHtml(q.q)}</div><div class="muted" style="font-size:13px;">${escapeHtml(q.category)}</div>`;
+      head.appendChild(qh); block.appendChild(head);
+
+      const opts = document.createElement('div'); opts.className='opts';
+      q.options.forEach((optText,optIndex)=>{
+        const id = `q${q.id}_opt${optIndex}`;
+        const lab = document.createElement('label'); lab.setAttribute('for', id);
+        lab.innerHTML = `<input type="radio" name="q${q.id}" id="${id}" value="${optIndex}"> ${String.fromCharCode(65+optIndex)}. ${escapeHtml(optText)}`;
+        if(typeof answers[q.id] !== 'undefined' && answers[q.id] === optIndex){ lab.classList.add('checked'); lab.querySelector('input').checked = true; }
+        lab.addEventListener('click', function(){
+          if(submitted) return;
+          answers[q.id] = optIndex;
+          const labels = opts.querySelectorAll('label'); labels.forEach(L=>L.classList.remove('checked')); lab.classList.add('checked');
+        });
+        opts.appendChild(lab);
+      });
+      block.appendChild(opts);
+
+      // explanation placeholder (hidden)
+      const expl = document.createElement('div'); expl.className='explain'; expl.style.display='none'; expl.setAttribute('data-explain-for', q.id);
+      expl.innerHTML = `<strong>Explanation:</strong> <div style="margin-top:8px;">${escapeHtml(q.explanation)}</div>`;
+      block.appendChild(expl);
+
+      qArea.appendChild(block);
+    });
+
+    prevBtn.disabled = currentPage === 0;
+    nextBtn.disabled = (currentPage >= Math.ceil(questions.length/QUESTIONS_PER_PAGE) - 1);
+  }
+
+  // Collect answers on current page
+  function collectCurrentAnswers(){
+    const start = currentPage * QUESTIONS_PER_PAGE;
+    const pageQs = questions.slice(start, start+QUESTIONS_PER_PAGE);
+    pageQs.forEach(q => {
+      const sel = document.querySelector(`input[name="q${q.id}"]:checked`);
+      if(sel) answers[q.id] = Number(sel.value);
+    });
+  }
+
+  // Submit - show full results with explanations for all questions
+  function submitTest(){
+    if(submitted) return;
+    // ensure current page answers saved
+    collectCurrentAnswers();
+    submitted = true;
+    clearInterval(timerInterval);
+
+    // Evaluate score
+    let correct = 0;
+    questions.forEach(q => { if(answers[q.id] === q.answer) correct++; });
+
+    // Render full list of questions + explanations (replace questionArea with all questions)
+    qArea.innerHTML = '';
+    questions.forEach((q, idx) => {
+      const qNum = idx + 1;
+      const block = document.createElement('section'); block.className='qblock';
+      block.innerHTML = `<div class="qhead"><div class="qtext">${qNum}. ${escapeHtml(q.q)}</div><div class="muted" style="font-size:13px;">${escapeHtml(q.category)}</div></div>`;
+      const opts = document.createElement('div'); opts.className='opts';
+      q.options.forEach((optText,optIndex)=>{
+        const lab = document.createElement('label');
+        // mark correct/incorrect visually
+        let cls = '';
+        if(optIndex === q.answer) cls = 'correct';
+        if(typeof answers[q.id] !== 'undefined' && answers[q.id] === optIndex && optIndex !== q.answer) cls = 'wrong';
+        lab.className = cls;
+        lab.innerHTML = `${String.fromCharCode(65+optIndex)}. ${escapeHtml(optText)}`;
+        opts.appendChild(lab);
+      });
+      block.appendChild(opts);
+      const expl = document.createElement('div'); expl.className='explain';
+      expl.innerHTML = `<strong>Explanation:</strong> <div style="margin-top:8px;">${escapeHtml(q.explanation)}</div>`;
+      block.appendChild(expl);
+      qArea.appendChild(block);
+    });
+
+    // Build result pane including user info
+    const name = localStorage.getItem(STORAGE_NAME) || fullNameInput.value.trim();
+    const aid = localStorage.getItem(STORAGE_APPID) || appIdInput.value.trim();
+    const percent = Math.round((correct / questions.length) * 100);
+
+    resultArea.style.display = 'block';
+    resultArea.innerHTML = `
+      <div class="results" role="status" aria-live="polite">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div><strong>Candidate:</strong> ${escapeHtml(name || '')} <span style="margin-left:8px;"><strong>Application ID:</strong> ${escapeHtml(aid || '')}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+            <div><div class="scorebig">${correct} / ${questions.length}</div><div class="muted">Correct answers</div></div>
+            <div style="text-align:right;"><div style="font-weight:700;font-size:18px">${percent}%</div><div class="muted">Percentage</div></div>
+          </div>
+          <div style="margin-top:8px;"><button class="retake" id="retakeResult">Retake Test (reshuffle + restart timer)</button></div>
+        </div>
+      </div>
+    `;
+    document.getElementById('retakeResult').addEventListener('click', () => {
+      // Keep saved name/app id; show test area and reset
+      initTest();
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+
+    // Update header user display
+    headerUser.textContent = `${name || ''}${name && aid ? ' • ' : ''}${aid ? 'ID: '+aid : ''}`;
+    // scroll to top for results
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  // Auto-submit when time is up
+  function autoSubmit(){
+    if(!submitted){
+      submitTest();
+      try { alert('Time is up — your test was automatically submitted.'); } catch(e){ /* ignore */ }
+    }
+  }
+
+  // Navigation handlers
+  prevBtn.addEventListener('click', () => { if(currentPage <= 0) return; collectCurrentAnswers(); currentPage--; renderPage(); window.scrollTo({top:0,behavior:'smooth'}); });
+  nextBtn.addEventListener('click', () => { const maxPage = Math.ceil(questions.length/QUESTIONS_PER_PAGE)-1; if(currentPage >= maxPage) return; collectCurrentAnswers(); currentPage++; renderPage(); window.scrollTo({top:0,behavior:'smooth'}); });
+
+  // Submit buttons
+  submitTop.addEventListener('click', () => { if(!submitted && confirm('Submit test now? You will not be able to change answers.')) submitTest(); });
+  submitBottom.addEventListener('click', () => { if(!submitted && confirm('Submit test now? You will not be able to change answers.')) submitTest(); });
+
+  // Retake buttons: keep stored info and restart
+  function retakeConfirm(){ if(confirm('Retake the test? This will reshuffle questions and restart the timer.')) initTest(); }
+  retakeTop.addEventListener('click', retakeConfirm);
+  retakeBottom.addEventListener('click', retakeConfirm);
+
+  // initTest keeps headerUser visible (from storage) and shows test area
+  function initTest(){
+    // ensure user info is present
+    const name = localStorage.getItem(STORAGE_NAME) || fullNameInput.value.trim();
+    const aid = localStorage.getItem(STORAGE_APPID) || appIdInput.value.trim();
+    if(!name || !aid){
+      // This shouldn't happen if start flow used, but fallback to show form again
+      testArea.style.display='none';
+      startArea.style.display='block';
+      return;
+    }
+    headerUser.textContent = `${name} • ID: ${aid}`;
+    // Show test area (in case user hit Retake from result)
+    testArea.style.display = 'block';
+    // Shuffle and reset state
+    questions = shuffle(MASTER);
+    currentPage = 0;
+    answers = {};
+    submitted = false;
+    secondsLeft = TOTAL_SECONDS;
+    resultArea.style.display = 'none';
+    qArea.innerHTML = '';
+    clearInterval(timerInterval);
+    startTimer();
+    renderPage();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  // Clear saved info button (already wired above)
+  // load user info if present
+  function prefillAndMaybeStart(){
+    loadUserInfo();
+    const name = localStorage.getItem(STORAGE_NAME) || '';
+    const aid = localStorage.getItem(STORAGE_APPID) || '';
+    if(name && aid){
+      // Auto-fill header (but do not auto-start — wait for user to press Start)
+      headerUser.textContent = `${name} • ID: ${aid}`;
+    }
+  }
+
+  // Save on input changes too (optional auto-save)
+  fullNameInput.addEventListener('input', () => { localStorage.setItem(STORAGE_NAME, fullNameInput.value.trim()); headerUser.textContent = `${fullNameInput.value.trim() ? fullNameInput.value.trim() : ''}${appIdInput.value.trim() ? ' • ID: '+appIdInput.value.trim() : ''}`; });
+  appIdInput.addEventListener('input', () => { localStorage.setItem(STORAGE_APPID, appIdInput.value.trim()); headerUser.textContent = `${fullNameInput.value.trim() ? fullNameInput.value.trim() : ''}${appIdInput.value.trim() ? ' • ID: '+appIdInput.value.trim() : ''}`; });
+
+  // Keyboard submit (Ctrl+Enter)
+  document.addEventListener('keydown', function(e){ if(e.ctrlKey && e.key === 'Enter'){ if(!submitted && confirm('Submit test now?')) submitTest(); } });
+
+  // Start: prefill saved info if exists
+  prefillAndMaybeStart();
+
+})();
+</script>
+</body>
+</html>
